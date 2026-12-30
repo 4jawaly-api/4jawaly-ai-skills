@@ -2,7 +2,7 @@
 
 تكاملات جاهزة لـ [4jawaly](https://4jawaly.com) (SMS + WhatsApp) لكل أدوات الذكاء الاصطناعي الحديثة.
 
-## ماذا يضم هذا الريبو؟
+## دليل التكاملات
 
 | المجلد | الاستخدام |
 |---|---|
@@ -14,7 +14,9 @@
 | [`copilot/`](copilot/) | تعليمات GitHub Copilot |
 | [`examples/python/`](examples/python/) | عميل Python + أمثلة OpenAI/Anthropic function calling |
 | [`examples/nodejs/`](examples/nodejs/) | عميل Node.js |
-| [`automation/`](automation/) | وصفات n8n / Make / Zapier |
+| [`automation/`](automation/) | [n8n](automation/n8n.md) · [Make](automation/make.md) · [Zapier](automation/zapier.md) |
+
+لأمثلة إرسال الرسائل مباشرةً بلغات البرمجة المختلفة، راجع [مستودع SMS API](https://github.com/4jawaly-api/4jawaly.com_bulk_sms).
 
 ## الاختيار السريع
 
@@ -46,20 +48,34 @@ export JAWALY_API_SECRET="your_api_secret"
 
 ## التثبيت
 
-### Claude Code (Skills)
 ```bash
-git clone https://github.com/4jawalycom/4jawaly-ai-skills-.git
-cp -r 4jawaly-ai-skills-/.claude/skills/* ~/.claude/skills/
+git clone https://github.com/4jawaly-api/4jawaly-ai-skills.git
+cd 4jawaly-ai-skills
 ```
 
-### MCP Server (الأقوى — يعمل مع كل العملاء)
+### Claude Code
+
+توجد المهارات في `.claude/skills/` داخل المشروع. لتثبيتها على مستوى المستخدم، راجع الملفات الموجودة أولًا ثم نفّذ من جذر المشروع.
+
 ```bash
-cd mcp-server && npm install && npm start
+mkdir -p ~/.claude/skills
+cp -Rn .claude/skills/* ~/.claude/skills/
+```
+
+### MCP Server
+```bash
+cd mcp-server
+npm install
+npm start
 ```
 راجع [`mcp-server/README.md`](mcp-server/README.md) لربطه بـ Claude / Cursor.
 
 ### Cursor / Cline / Windsurf
 انسخ ملف الـ rules من المجلد المقابل لجذر مشروعك.
+
+## تجربة الأدوات
+
+شغّل أمثلة Python وNode.js في بيئة خادم خاصة. تتطلب أمثلة استدعاء الأدوات حساب المزود المناسب. عند تشغيل أحد مثالي Python من سطر الأوامر، مرّر طلبك نصيًا. تعرض الأداة تفاصيل كل رسالة وتنتظر كتابة `SEND` قبل إرسالها. قد يترتب على الإرسال خصم من الرصيد.
 
 ## الترخيص
 
@@ -67,4 +83,4 @@ cd mcp-server && npm install && npm start
 
 ## المساهمة
 
-PRs مرحّب بها. أبلغ عن أي مشكلة في [Issues](https://github.com/4jawalycom/4jawaly-ai-skills-/issues).
+PRs مرحّب بها. أبلغ عن أي مشكلة في [Issues](https://github.com/4jawaly-api/4jawaly-ai-skills/issues).

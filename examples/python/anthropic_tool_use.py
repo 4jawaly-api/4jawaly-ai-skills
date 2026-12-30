@@ -2,7 +2,8 @@
 Anthropic tool-use example — exposes 4jawaly tools to Claude.
 Requires: pip install anthropic
 """
-import os
+import argparse
+import json
 from anthropic import Anthropic
 import jawaly_client as j
 
@@ -39,7 +40,7 @@ TOOLS = [
 DISPATCH = {"sms_send": j.sms_send, "wa_text": j.wa_text}
 
 
-def run(user_message):
+def run(user_message, *, confirm=None):
     messages = [{"role": "user", "content": user_message}]
     while True:
         resp = client.messages.create(
@@ -54,6 +55,8 @@ def run(user_message):
         tool_results = []
         for b in resp.content:
             if b.type == "tool_use":
+                if confirm is None or not confirm(b.name, b.input):
+                    return "Cancelled before sending."
                 result = DISPATCH[b.name](**b.input)
                 tool_results.append({
                     "type": "tool_result",
@@ -63,5 +66,12 @@ def run(user_message):
         messages.append({"role": "user", "content": tool_results})
 
 
+def confirm_send(name, args):
+    print(name, json.dumps(args, ensure_ascii=False))
+    return input("Send this message? Type SEND to confirm: ").strip() == "SEND"
+
+
 if __name__ == "__main__":
-    print(run("ابعت رسالة واتساب للرقم 966501234567 تقول: مرحبا"))
+    parser = argparse.ArgumentParser(description="Run a 4Jawaly tool-use example")
+    parser.add_argument("prompt")
+    print(run(parser.parse_args().prompt, confirm=confirm_send))

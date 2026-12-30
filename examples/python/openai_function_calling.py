@@ -3,7 +3,7 @@ OpenAI function-calling example — exposes 4jawaly tools to GPT.
 Requires: pip install openai
 """
 import json
-import os
+import argparse
 from openai import OpenAI
 import jawaly_client as j
 
@@ -46,7 +46,7 @@ TOOLS = [
 DISPATCH = {"sms_send": j.sms_send, "wa_text": j.wa_text}
 
 
-def run(user_message):
+def run(user_message, *, confirm=None):
     messages = [{"role": "user", "content": user_message}]
     while True:
         resp = client.chat.completions.create(
@@ -58,6 +58,8 @@ def run(user_message):
             return msg.content
         for call in msg.tool_calls:
             args = json.loads(call.function.arguments)
+            if confirm is None or not confirm(call.function.name, args):
+                return "Cancelled before sending."
             result = DISPATCH[call.function.name](**args)
             messages.append({
                 "role": "tool",
@@ -66,5 +68,12 @@ def run(user_message):
             })
 
 
+def confirm_send(name, args):
+    print(name, json.dumps(args, ensure_ascii=False))
+    return input("Send this message? Type SEND to confirm: ").strip() == "SEND"
+
+
 if __name__ == "__main__":
-    print(run("ابعت رسالة واتساب للرقم 966501234567 تقول: مرحبا"))
+    parser = argparse.ArgumentParser(description="Run a 4Jawaly tool-use example")
+    parser.add_argument("prompt")
+    print(run(parser.parse_args().prompt, confirm=confirm_send))
